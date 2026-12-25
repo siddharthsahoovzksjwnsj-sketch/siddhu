@@ -1,0 +1,40 @@
+
+name: Deploy SikiSiddhu Website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract website ZIP
+        run: |
+          ZIP_FILE=$(find . -maxdepth 1 -name 'SikiSiddhu-V2-Public-Guestbook.zip' | head -n 1)
+
+          if [ -z "$ZIP_FILE" ]; then
+            echo "Website ZIP not found!"
+            exit 1
+          fi
+
+          mkdir website
+          unzip -o "$ZIP_FILE" -d website
+
+      - name: Verify website files
+        run: |
+          INDEX_FILE=$(find website -name index.html -type f | head -n 1)
+
+          if [ -z "$INDEX_FILE" ]; then
+            echo "index.html not found!"
+            exit 1
+          fi
+
+          echo "Website verified at: $INDEX_FILE"
+          ls -la "$(dirname "$INDEX_FILE")"
